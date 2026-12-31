@@ -18,9 +18,11 @@ images:
 ```
 
 - 资源 id、`file`、`font` 使用小写资源定位（`namespace:path`）；`file` 必须带 `.png` 后缀并指向 `images/<namespace>/<path>`。`char` 可写单个字符或 `\uXXXX` / `U+XXXX` / `0x..`，允许非控制、非代理的 BMP 字符（例如 `\ub100`）；自动分配从 U+E000 起（PUA）。
-- 任意一边超过 256 像素时自动切块：`cellW = min(256, W)`、`cellH = min(256, H)`，列/行数向上取整，每边最多 16 块（整体 ≤ 4096 像素、0.25..16 MiB 级别参考）。每块生成一张贴图和一个 bitmap 字形；边缘块补透明像素。
-- 字形贴图生成到 `assets/fluxmenu/textures/font/images/<ns>/<name>_<r>_<c>.png`；字体 JSON 合并同一 `font` 的 providers（`type: bitmap, file, height, ascent, chars`）。
-- 渲染时字形按行拼接为多行字符（行间换行），自然重组为大图；`width`/`height` 按重组后的整图尺寸计算（`assembled font pixels × 0.025` 方块），不做额外 contain/居中。
+- 任意一边超过 256 像素时自动切块：`cellW = min(256, W)`、`cellH = min(256, H)`，列/行数向上取整，每边最多 16 块（整体 ≤ 4096 像素）。每块生成一张贴图和一个 bitmap 字形；边缘块补透明像素。
+- **水平无缝**：Minecraft 位图字形按墨迹右边界算步进（`floor(0.5 + inkWidth × height/cellH) + 1`），且每个字形多 1 像素；FluxMenu 在同一 `font` 里生成 `space` 字距字形，逐块把推进量纠正为 `cellW × height/cellH`，所以同一行图块无空隙。
+- **垂直重组**：Minecraft 文本行高固定（约 10 字体像素），大字形靠换行会重叠，所以 `type: image` 把每个 tile 行单独画成一个 TextDisplay，并按其真实字形高度垂直定位（每行星形高 `height × 0.025 × scale` 方块）。
+- 字形贴图生成到 `assets/fluxmenu/textures/font/images/<ns>/<name>_<r>_<c>.png`；字体 JSON 合并同一 `font` 的 bitmap providers 与 space provider（`type: space, advances`）。
+- **布局尺寸按原图宽高比**，与 `height` 等字体度量解耦：只写 `width` → 高度 = `width / aspect`；只写 `height` → 宽度 = `height * aspect`；都不写默认高 1 格；都写取更严约束等比缩放、左上对齐。
 
 ## 引用方式
 
@@ -35,7 +37,9 @@ images:
   opacity: 255
 ```
 
-  不写 `width/height` 时使用图片自然尺寸；`width/height` 决定缩放约束，图片按字形自然排列（左上对齐，不额外居中）。
+  元素行高超过所在滚动窗口的可见内容高度时，视口（只显示完整行）会把它隐藏；请给窗口留足内容高度或减小元素 `height`。`height`/`ascent` 只影响字形分辨率/基线，不再放大布局尺寸。
+
+内联 `<image:ns:id>` 仅支持**单行图**（`rows == 1`，含宽横幅，水平字距已无缝）；多行图请用 `type: image`，其内联标签保持原文。FluxMenu 组件文本不自动换行（超出不折行），需要换行请手写 `\n`。
 
 ## 资源包与分发
 
@@ -49,3 +53,4 @@ images:
 - 重复的图片 id：reload 报错并忽略后出现的定义（保留首次定义）。
 - 同一 `font` 下字符冲突：报错并跳过该图片。
 - 目前仅静态 PNG，不支持 GIF/着色器/`grid-size` 精灵表；大图自动切块。
+- 大图 `height` 建议显式设置（如 64/100）；切块图默认取 `cellH`。
