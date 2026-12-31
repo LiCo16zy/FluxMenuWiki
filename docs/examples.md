@@ -12,9 +12,8 @@ title: 完整示例
 | `hello` | 基础文本/窗口 |
 | `welcome` | 欢迎页 |
 | `profile` | light 主题 |
-| `controls` | checkbox/switch/radio/segmented/slider/slider_rt/stepper/chat/dialog |
+| `controls` | checkbox/switch/radio/segmented/slider/slider_rt/stepper/chat/dialog（含 radio/segmented 的 `visible-rows` 内部滚动） |
 | `effects` | V3 动画/音效/hover-zone 效果 |
-| `list` | radio 8 项 `visible-rows: 3` 滚动、segmented 溢出滚动 |
 | `visible` | checkbox + `visible: "{state.*}"` + `toggle-state` |
 | `hover-zone` | A/B 悬停区与 on-change 消息 |
 | `image` | 图片演示（内联 `<image:fluxmenu:icon>` + `type: image` 横幅） |

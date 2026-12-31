@@ -28,7 +28,7 @@ animation:
 - 可交互控件与 `hover-zone`：`hover`、`unhover`、`click`（左键）、`use`（右键）
 - `slider`/`slider_rt` 额外：`grab`、`slide`、`jump`、`cancel`、`release`
 
-出向触发（`close`/`disappear`/`unhover`/`cancel`）反向播放对应入场动画；隐藏元素（`visible`/滚动隐藏）先播 `disappear` 淡出再移除；`window` 的 `open/close/appear/disappear` 会传播到其布局后代。
+出向触发（`close`/`disappear`/`unhover`/`cancel`）反向播放对应入场动画；隐藏元素（`visible`）先播 `disappear` 淡出再移除；`window` 的 `open/close/appear/disappear` 会传播到其布局后代。
 
 通过 `close` 动作关闭菜单会先播放 close 动画（window 同步作用于子元素），动画时长结束后销毁；`/fluxmenu close`、API `close()`、退出/切世界/超距立即销毁。
 
